@@ -1,0 +1,57 @@
+{% extends "base.html" %} {% block title%} Agreement {%endblock title%} {% block
+body%}
+<h2>Create New Sponsorship Agreement for Event: {{ event.Name }}</h2>
+<div class="container">
+  <div class="row">
+    <div class="col-md-5"></div>
+    <div class="col-md-5">
+      <br />
+
+      <form
+        method="POST"
+        action="/create_agreement/{{ event.EventID }}"
+        class="jumbotron"
+      >
+        <div class="form-group m-3">
+          <label for="sponsor_id">Sponsor:</label>
+          <select name="sponsor_id" id="sponsor_id" required>
+            {% for sponsor in sponsors %}
+            <option value="{{ sponsor.SponsorID }}">{{ sponsor.Name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group m-3"> 
+          <label for="package_id">Package:</label>
+          <select name="package_id" id="package_id" required>
+            {% for package in packages %}
+            <option value="{{ package.PackageID }}">
+              {{ package.Name }} ({{ package.Price }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group m-3">
+          <label for="start_date">Start Date:</label>
+          <input type="date" name="start_date" id="start_date" required />
+        </div>
+        <div class="form-group m-3">
+          <label for="end_date">End Date:</label>
+          <input type="date" name="end_date" id="end_date" required />
+        </div>
+        <div class="form-group m-3">
+          <label for="deliverables">Deliverables:</label>
+          <textarea name="deliverables" id="deliverables"></textarea>
+        </div>
+
+        <div class="d-grid gap-1 mt-4">
+          <button class="btn btn-success" type="submit">Create Agreement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<p><a href="/event_details/{{ event.EventID }}">Back to Event Details</a></p>
+
+{% endblock body %}

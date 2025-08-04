@@ -1,0 +1,226 @@
+{% extends "base.html" %} {% block title %} Events {% endblock title %} {% block
+body %}
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Events</h1>
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('manageevent') }}" class="btn btn-primary">
+      <i class="bi bi-plus-square me-2"></i> Add Event
+    </a>
+    {% endif %}
+  </div>
+  {% if ongoing_events %}
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-warning text-dark">
+      <i class="bi bi-play-circle me-2"></i> Ongoing Events
+    </div>
+    <div class="card-body">
+      {% if ongoing_events %}
+      <ul class="list-group list-group-flush">
+        {% for event in ongoing_events %}
+        <li
+          class="list-group-item d-flex justify-content-between align-items-center"
+        >
+          <div>
+            <h6 class="mb-1">{{ event.Name }}</h6>
+            <small class="text-muted">
+              <i class="bi bi-calendar me-1"></i> {{ event.EventDate }} |
+              <i class="bi bi-geo-alt me-1"></i> {{ event.Venue }}
+            </small>
+          </div>
+          <div>
+            <a href="#" class="btn btn-sm btn-outline-info me-2"
+              >View Details</a
+            >
+            <form
+              method="POST"
+              action="{{ url_for('delete_event', event_id=event.EventID) }}"
+              style="display: inline"
+            >
+              <button
+                type="submit"
+                class="btn btn-sm btn-danger"
+                onclick="return confirm('Are you sure you want to delete this event?')"
+              >
+                <i class="bi bi-trash3"></i> Delete
+              </button>
+            </form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>No events are currently ongoing.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %} {% if upcoming_events %}
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-info text-white">
+      <i class="bi bi-calendar-plus me-2"></i> Upcoming Events
+    </div>
+    <div class="card-body">
+      {% if upcoming_events %}
+      <ul class="list-group list-group-flush">
+        {% for event in upcoming_events %}
+        <li
+          class="list-group-item d-flex justify-content-between align-items-center"
+        >
+          <div>
+            <h6 class="mb-1">{{ event.Name }}</h6>
+            <small class="text-muted">
+              <i class="bi bi-calendar me-1"></i> {{ event.EventDate }} |
+              <i class="bi bi-geo-alt me-1"></i> {{ event.Venue }}
+            </small>
+          </div>
+          <div>
+            <button
+              class="btn btn-sm btn-outline-info view-details-button"
+              data-event-id="{{ event.EventID }}"
+            >
+              View Details
+            </button>
+            <form
+              method="POST"
+              action="{{ url_for('delete_event', event_id=event.EventID) }}"
+              style="display: inline"
+            >
+              <button
+                type="submit"
+                class="btn btn-sm btn-danger"
+                onclick="return confirm('Are you sure you want to delete this event?')"
+              >
+                <i class="bi bi-trash3"></i> Delete
+              </button>
+            </form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>No upcoming events are scheduled.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %} {% if past_events %}
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-secondary text-white">
+      <i class="bi bi-check-all me-2"></i> Past Events
+    </div>
+    <div class="card-body">
+      {% if past_events %}
+      <ul class="list-group list-group-flush">
+        {% for event in past_events %}
+        <li
+          class="list-group-item d-flex justify-content-between align-items-center"
+        >
+          <div>
+            <h6 class="mb-1">{{ event.Name }}</h6>
+            <small class="text-muted">
+              <i class="bi bi-calendar me-1"></i> {{ event.EventDate }} |
+              <i class="bi bi-geo-alt me-1"></i> {{ event.Venue }}
+            </small>
+          </div>
+          <div>
+            <button
+              class="btn btn-sm btn-outline-info view-details-button"
+              data-event-id="{{ event.EventID }}"
+            >
+              View Details
+            </button>
+            <form
+              method="POST"
+              action="{{ url_for('delete_event', event_id=event.EventID) }}"
+              style="display: inline"
+            >
+              <button
+                type="submit"
+                class="btn btn-sm btn-danger"
+                onclick="return confirm('Are you sure you want to delete this event?')"
+              >
+                <i class="bi bi-trash3"></i> Delete
+              </button>
+            </form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>No past events to display.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %} {% if not ongoing_events and not upcoming_events and not
+  past_events %}
+  <div class="alert alert-info" role="alert">
+    No events available at the moment.
+  </div>
+  {% endif %}
+</div>
+<div
+  class="modal fade"
+  id="eventDetailsModal"
+  tabindex="-1"
+  aria-labelledby="eventDetailsModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="eventDetailsModalLabel">Event Details</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body" id="eventDetailsModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const viewDetailsButtons = document.querySelectorAll(
+      ".view-details-button"
+    );
+    const modal = document.getElementById("eventDetailsModal");
+    const modalBody = document.getElementById("eventDetailsModalBody");
+
+    viewDetailsButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const eventId = button.getAttribute("data-event-id");
+        fetch(`/event_details/${eventId}`)
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then((data) => {
+            modalBody.innerHTML = `
+                                <h4>${data.Name}</h4>
+                                <p><strong>Venue:</strong> ${data.Venue}</p>
+                                <p><strong>Date:</strong> ${data.EventDate}</p>
+                                <p><strong>Description:</strong> ${data.Description}</p>
+                            `;
+            const modalInstance = new bootstrap.Modal(modal);
+            modalInstance.show();
+          })
+          .catch((error) => {
+            console.error("Error fetching event details:", error);
+            modalBody.innerHTML =
+              "<p>Failed to load event details. Please try again.</p>";
+            const modalInstance = new bootstrap.Modal(modal);
+            modalInstance.show();
+          });
+      });
+    });
+  });
+</script>
+{% endblock body %}

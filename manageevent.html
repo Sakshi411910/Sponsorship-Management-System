@@ -1,0 +1,62 @@
+{% extends "base.html" %} {% block title %} Manage event {% endblock title %} {%
+block body %}
+
+<div class="container">
+  <div class="row">
+    <div class="col-md-5"></div>
+    <div class="col-md-5">
+      <h4 class="text-center bg-dark text-white">Enter your Event details.</h4>
+      <br />
+
+      <form action="/manageevent" method="post" class="jumbotron">
+        <div class="form-group">
+          <input
+            type="text"
+            class="form-control"
+            id="name"
+            name="name"
+            placeholder="Name of the Event"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <input
+            type="text"
+            class="form-control mt-3"
+            id="description"
+            name="description"
+            placeholder="Description"
+          />
+        </div>
+
+        <div class="form-group">
+          <input
+            type="text"
+            class="form-control mt-3"
+            id="venue"
+            name="venue"
+            placeholder="Enter venue"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <input
+            type="date"
+            class="form-control mt-3"
+            name="date"
+            placeholder="Enter Event Date"
+            required
+          />
+        </div>
+
+        <div class="d-grid gap-1 mt-4">
+          <button class="btn btn-success" type="submit">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock body %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %} {% block title %} Home {% endblock title %} {% block
+body %}
+<div class="container mt-5">
+  <div class="jumbotron bg-light rounded-3 py-5">
+    <div class="container-fluid py-5">
+      <h1 class="display-4 fw-bold text-center text-primary">
+        Welcome to Event Management
+      </h1>
+      <p class="col-md-8 fs-4 mx-auto text-center text-muted">
+        Your one-stop platform for managing and sponsoring events. We provide
+        tools for event organizers and sponsors to collaborate effectively.
+      </p>
+      <div class="d-flex justify-content-center mt-4">
+        <a href="/event" class="btn btn-primary btn-lg me-3">
+          <i class="bi bi-calendar-event me-2"></i> Explore Events
+        </a>
+        {% if not current_user.is_authenticated %}
+        <a href="/signup" class="btn btn-success btn-lg">
+          <i class="bi bi-hand-thumbs-up me-2"></i> Become a Sponsor
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-5">
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div
+          class="card-body d-flex flex-column justify-content-center align-items-center"
+        >
+          <h2 class="card-title text-center mb-4">
+            <i class="bi bi-bullseye text-primary me-2"></i> Our Mission
+          </h2>
+          <p class="card-text text-muted text-center">
+            To connect event organizers with sponsors, fostering successful and
+            impactful events. We aim to streamline the event management process
+            and provide a platform that benefits both parties.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h2 class="card-title text-center mb-4">
+            <i class="bi bi-gear text-success me-2"></i> Key Features
+          </h2>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item">Event Listings and Details</li>
+            <li class="list-group-item">Sponsor Management Tools</li>
+            <li class="list-group-item">Agreement Management</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock body %}
